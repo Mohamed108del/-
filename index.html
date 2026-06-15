@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puter AI Chat - Premium Cloud Assistant</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Prism.js Syntax Highlighting (Tomorrow Night theme) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Puter.js SDK -->
+    <script src="https://js.puter.com/v2/"></script>
+    
+    <!-- Marked.js Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Prism.js JS -->
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-cube logo-cube"></i>
+                    </div>
+                    <div>
+                        <h1>Puter Chat</h1>
+                        <span class="sub-logo">Cloud AI Hub</span>
+                    </div>
+                </div>
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fa-solid fa-plus"></i> New Chat
+                </button>
+            </div>
+
+            <!-- Puter Authentication Panel -->
+            <div class="auth-panel" id="auth-panel">
+                <div class="auth-offline" id="auth-offline">
+                    <div class="auth-info">
+                        <p class="auth-title"><i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud</p>
+                        <p class="auth-desc">Login to save your chat history in Puter Cloud.</p>
+                    </div>
+                    <button class="auth-btn btn-primary" id="login-btn">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </button>
+                </div>
+                <div class="auth-online hidden" id="auth-online">
+                    <img src="" alt="Avatar" class="user-avatar" id="user-avatar">
+                    <div class="user-info">
+                        <p class="user-name" id="user-name">Loading...</p>
+                        <p class="user-status"><i class="fa-solid fa-cloud"></i> Synced to Puter</p>
+                    </div>
+                    <button class="logout-btn" id="logout-btn" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat History -->
+            <div class="sidebar-section chats-section">
+                <div class="section-title">
+                    <span>Recent Chats</span>
+                    <button class="action-icon-btn" id="clear-history-btn" title="Clear all history">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+                <div class="chats-list" id="chats-list">
+                    <div class="empty-chats">No recent chats</div>
+                </div>
+            </div>
+
+            <!-- Quick Settings Drawer (Built into Sidebar) -->
+            <div class="sidebar-section settings-section">
+                <div class="section-title">
+                    <span>Chat Configurations</span>
+                </div>
+                
+                <!-- Model Selector Custom Dropdown -->
+                <div class="form-group">
+                    <label for="model-select-trigger"><i class="fa-solid fa-brain"></i> AI Model</label>
+                    <div class="custom-select-container">
+                        <button type="button" class="custom-select-trigger" id="model-select-trigger">
+                            <span id="selected-model-text">Loading models...</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="custom-select-dropdown hidden" id="model-select-dropdown">
+                            <div class="dropdown-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="model-search" placeholder="Search models...">
+                            </div>
+                            <div class="dropdown-options" id="model-dropdown-options">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature Slider -->
+                <div class="form-group">
+                    <div class="slider-label">
+                        <label for="temp-slider"><i class="fa-solid fa-sliders"></i> Temperature</label>
+                        <span id="temp-val">0.7</span>
+                    </div>
+                    <input type="range" id="temp-slider" min="0" max="2" step="0.1" value="0.7">
+                </div>
+
+                <!-- Reasoning Mode Toggle -->
+                <div class="form-group">
+                    <div class="toggle-container">
+                        <label class="toggle-label" for="reasoning-toggle">
+                            <i class="fa-solid fa-brain"></i> Thinking Mode
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="reasoning-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- System Prompt Input -->
+                <div class="form-group">
+                    <label for="system-prompt"><i class="fa-solid fa-gears"></i> System Prompt</label>
+                    <textarea id="system-prompt" rows="3" placeholder="You are a helpful AI assistant..."></textarea>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="footer-text">Powered by Puter.js SDK</span>
+                <span class="footer-version">v2.0</span>
+            </div>
+        </aside>
+        
+        <!-- Toggle Sidebar Button (For Mobile/Responsive Layout) -->
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="header-details">
+                    <h2 id="active-chat-title">New Conversation</h2>
+                    <p class="model-badge" id="active-model-badge">
+                        <i class="fa-solid fa-microchip"></i> <span id="active-model-name">Loading...</span>
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <!-- Additional actions can go here -->
+                </div>
+            </header>
+            
+            <!-- Messages Container -->
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome View (Shown when no messages) -->
+                <div class="welcome-container" id="welcome-container">
+                    <div class="welcome-icon">
+                        <i class="fa-solid fa-cube welcome-cube-animate"></i>
+                    </div>
+                    <h2 class="welcome-title">Welcome to Puter Chat!</h2>
+                    <p class="welcome-subtitle">A premium, serverless AI chat application running entirely inside your browser, powered by the Puter.js SDK.</p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <i class="fa-solid fa-key-skeleton"></i>
+                            <h3>No API Keys Required</h3>
+                            <p>Free to use. Puter manages keyless client-side AI requests seamlessly.</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <h3>Cloud Sync (Optional)</h3>
+                            <p>Sign in with your Puter account to securely sync your conversations and preferences to the cloud.</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fa-solid fa-cubes"></i>
+                            <h3>Hundreds of Models</h3>
+                            <p>Access OpenAI GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, and many more dynamically.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-prompts-section">
+                        <p class="quick-prompts-title">Try one of these suggestions:</p>
+                        <div class="quick-prompts-list">
+                            <button class="quick-prompt-btn">Explain quantum computing in simple terms</button>
+                            <button class="quick-prompt-btn">Write a neat JavaScript utility to format currency</button>
+                            <button class="quick-prompt-btn">Create a short Sci-Fi story about a sentient cloud OS</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="messages-list" id="messages-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <footer class="chat-input-area">
+                <!-- Floating Quick Models Popover -->
+                <div class="quick-models-popover hidden" id="quick-models-popover">
+                    <div class="popover-title">اختر ذكاء المحادثة (Select AI Model)</div>
+                    <div class="popover-grid">
+                        <button type="button" class="popover-item" data-provider="deepseek" data-model="r1">
+                            <i class="fa-solid fa-brain icon-deepseek"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">DeepSeek R1</span>
+                                <span class="popover-item-desc">التفكير العميق (Reasoning)</span>
+                            </div>
+                        </button>
+                        <button type="button" class="popover-item" data-provider="anthropic" data-model="claude">
+                            <i class="fa-solid fa-wand-magic-sparkles icon-anthropic"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">Claude 3.5 Sonnet</span>
+                                <span class="popover-item-desc">الكتابة والتحليل الذكي</span>
+                            </div>
+                        </button>
+                        <button type="button" class="popover-item" data-provider="openai" data-model="gpt-4o">
+                            <i class="fa-solid fa-bolt icon-openai"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">ChatGPT (GPT-4o)</span>
+                                <span class="popover-item-desc">سرعة عالية وأداء متوازن</span>
+                            </div>
+                        </button>
+                        <button type="button" class="popover-item" data-provider="google" data-model="gemini">
+                            <i class="fa-solid fa-sparkles icon-google"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">Gemini Pro</span>
+                                <span class="popover-item-desc">النموذج متعدد الوسائط</span>
+                            </div>
+                        </button>
+                        <button type="button" class="popover-item" data-provider="google" data-model="gemini-3.5">
+                            <i class="fa-solid fa-sparkles icon-google"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">Gemini 3.5 Flash</span>
+                                <span class="popover-item-desc">سرعة وأداء فائق للوسائط</span>
+                            </div>
+                        </button>
+                        <button type="button" class="popover-item" data-provider="openai" data-model="gpt-5.5">
+                            <i class="fa-solid fa-bolt icon-openai"></i>
+                            <div class="popover-item-details">
+                                <span class="popover-item-name">ChatGPT (GPT-5.5)</span>
+                                <span class="popover-item-desc">نموذج الاستدلال القادم</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-container-glass">
+                    <!-- Media File Input (Hidden) -->
+                    <input type="file" id="media-input" multiple accept="image/*,video/*,audio/*" class="hidden">
+                    
+                    <!-- Attachment Previews -->
+                    <div class="attachment-preview-container hidden" id="attachment-preview-container"></div>
+                    
+                    <!-- Quick Actions Pills Row -->
+                    <div class="quick-actions-bar" id="quick-actions-bar">
+                        <button type="button" class="action-pill" id="action-draw" title="Draw Image / توليد صورة">
+                            <i class="fa-solid fa-palette"></i> <span>صنع صورة</span>
+                        </button>
+                        <button type="button" class="action-pill" id="action-think" title="Thinking Mode / وضع التفكير">
+                            <i class="fa-solid fa-brain"></i> <span>فكر</span>
+                        </button>
+                        <button type="button" class="action-pill" id="action-deep-search" title="Deep Search / بحث تفصيلي">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i> <span>بحث تفصيلي</span>
+                        </button>
+                        <button type="button" class="action-pill" id="action-search" title="Web Search / بحث ويب">
+                            <i class="fa-solid fa-globe"></i> <span>بحث</span>
+                        </button>
+                        <button type="button" class="action-pill" id="action-study" title="Study Mode / ذاكر وتعلم">
+                            <i class="fa-solid fa-graduation-cap"></i> <span>ذاكر وتعلم</span>
+                        </button>
+                        <button type="button" class="action-pill" id="action-quick-model" title="Change Model / تغيير الذكاء">
+                            <i class="fa-solid fa-robot"></i> <span>تغيير الذكاء</span>
+                            <i class="fa-solid fa-chevron-up mini-arrow"></i>
+                        </button>
+                    </div>
+
+                    <form id="chat-form" class="chat-form">
+                        <button type="button" class="attach-btn" id="attach-btn" title="Attach files (Image, Video, Audio)">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <textarea id="chat-input" rows="1" placeholder="Ask AI anything... (Press Enter to send, Shift+Enter for new line)" required></textarea>
+                        <div class="input-actions">
+                            <span class="char-counter" id="char-counter">0</span>
+                            <button type="submit" class="send-btn" id="send-btn" disabled>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="input-footer-disclaimer">
+                    AI responses are generated via Puter's serverless AI infrastructure. Tip: Use <code>/draw [prompt]</code> or <code>/ارسم [الوصف]</code> to generate images!
+                </div>
+            </footer>
+        </main>
+        
+    </div>
+
+    <!-- Custom Script -->
+    <script src="main.js"></script>
+</body>
+</html>
